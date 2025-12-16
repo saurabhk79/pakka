@@ -3,20 +3,20 @@ import { loadRepoContext } from "../../../core/src/schema/loader";
 
 export function instant() {
   const rootDir = process.cwd();
-  const ctx = loadRepoContext(rootDir);
+  const pakka = loadRepoContext(rootDir);
 
   const lines: string[] = [];
 
   // Repo overview
   lines.push("## Repo Overview");
-  lines.push(`Name: ${ctx.meta.repoName}`);
-  lines.push(`Language: ${ctx.meta.language}`);
+  lines.push(`Name: ${pakka.meta.repoName}`);
+  lines.push(`Language: ${pakka.meta.language}`);
   lines.push("");
 
   // Architecture
-  if (ctx.architecture.rules.length > 0) {
+  if (pakka.architecture.rules.length > 0) {
     lines.push("## Architecture Rules");
-    ctx.architecture.rules.forEach(r => {
+    pakka.architecture.rules.forEach(r => {
       lines.push(`- ${r.description}`);
     });
     lines.push("");
@@ -24,7 +24,7 @@ export function instant() {
 
   // Core modules
   lines.push("## Core Modules");
-  Object.values(ctx.modules.modules)
+  Object.values(pakka.modules.modules)
     .sort((a, b) => b.files.length - a.files.length)
     .slice(0, 6)
     .forEach(m => {
@@ -34,7 +34,7 @@ export function instant() {
 
   // Dependencies
   lines.push("## Key Dependencies");
-  ctx.dependencies.edges
+  pakka.dependencies.edges
     .filter(e => e.type === "external")
     .slice(0, 10)
     .forEach(e => {
@@ -43,21 +43,21 @@ export function instant() {
   lines.push("");
 
   // Conventions
-  if (Object.keys(ctx.conventions).length > 0) {
+  if (Object.keys(pakka.conventions).length > 0) {
     lines.push("## Conventions");
-    if (ctx.conventions.errorHandling) {
-      lines.push(`- Errors: ${ctx.conventions.errorHandling}`);
+    if (pakka.conventions.errorHandling) {
+      lines.push(`- Errors: ${pakka.conventions.errorHandling}`);
     }
-    if (ctx.conventions.stateManagement) {
-      lines.push(`- State: ${ctx.conventions.stateManagement}`);
+    if (pakka.conventions.stateManagement) {
+      lines.push(`- State: ${pakka.conventions.stateManagement}`);
     }
     lines.push("");
   }
 
   // Risks
-  if (ctx.risks.hotspots.length > 0) {
+  if (pakka.risks.hotspots.length > 0) {
     lines.push("## Known Risks");
-    ctx.risks.hotspots.forEach(r => {
+    pakka.risks.hotspots.forEach(r => {
       lines.push(`- ${r.id}: ${r.reason} (${r.severity})`);
     });
     lines.push("");

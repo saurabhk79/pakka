@@ -72,11 +72,11 @@ function writeFileAtomic(filePath: string, content: string) {
  */
 function withVersion<T extends object>(
   data: T,
-  ctxVersion: string
+  pakkaVersion: string
 ): T & Versioned {
   return {
     ...data,
-    ctxVersion,
+    pakkaVersion,
     generatedAt: new Date().toISOString()
   };
 }
@@ -87,7 +87,7 @@ function withVersion<T extends object>(
 export function writeRepoContext(
   rootDir: string,
   context: RepoContextIndex,
-  ctxVersion = "0.1.0"
+  pakkaVersion = "0.1.0"
 ) {
   const outDir = path.join(rootDir, CONTEXT_DIR);
   ensureDir(outDir);
@@ -101,7 +101,7 @@ export function writeRepoContext(
 
     const payload =
       key === "meta"
-        ? withVersion(data, ctxVersion)
+        ? withVersion(data, pakkaVersion)
         : data;
 
     const json = stableStringify(payload);

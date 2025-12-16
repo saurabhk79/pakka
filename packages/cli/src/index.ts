@@ -8,7 +8,7 @@ import { prompt } from "./commands/prompt";
 const program = new Command();
 
 program
-  .name("ctx")
+  .name("pakka")
   .description("Persistent repo context for AI")
   .version("0.1.0");
 

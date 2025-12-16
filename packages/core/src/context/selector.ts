@@ -18,7 +18,7 @@ export interface ContextSlice {
 }
 
 function selectPrimaryModules(
-  ctx: RepoContextIndex,
+  pakka: RepoContextIndex,
   task: TaskIntent
 ): ModuleContext[] {
   if (task.domains.length === 0) {
@@ -26,12 +26,12 @@ function selectPrimaryModules(
   }
 
   return task.domains
-    .map(d => ctx.modules.modules[d])
+    .map(d => pakka.modules.modules[d])
     .filter(Boolean);
 }
 
 function expandDependencies(
-  ctx: RepoContextIndex,
+  pakka: RepoContextIndex,
   modules: ModuleContext[],
   depth = 1
 ): ModuleContext[] {
@@ -41,11 +41,11 @@ function expandDependencies(
   modules.forEach(m => result.set(m.id, m));
 
   for (let d = 0; d < depth; d++) {
-    for (const edge of ctx.dependencies.edges) {
+    for (const edge of pakka.dependencies.edges) {
       if (edge.type !== "internal") continue;
 
       if (queue.includes(edge.from) && !result.has(edge.to)) {
-        const mod = ctx.modules.modules[edge.to];
+        const mod = pakka.modules.modules[edge.to];
         if (mod) result.set(mod.id, mod);
       }
     }
@@ -55,60 +55,60 @@ function expandDependencies(
 }
 
 function selectFiles(
-  ctx: RepoContextIndex,
+  pakka: RepoContextIndex,
   modules: ModuleContext[],
   maxFiles = 20
 ): FileContext[] {
   const moduleIds = new Set(modules.map(m => m.id));
 
-  return Object.values(ctx.files.files)
+  return Object.values(pakka.files.files)
     .filter(f => moduleIds.has(f.moduleId))
     .sort((a, b) => Number(b.isEntrypoint) - Number(a.isEntrypoint))
     .slice(0, maxFiles);
 }
 
 function selectDependencies(
-  ctx: RepoContextIndex,
+  pakka: RepoContextIndex,
   modules: ModuleContext[]
 ): DependencyEdge[] {
   const ids = new Set(modules.map(m => m.id));
 
-  return ctx.dependencies.edges.filter(
+  return pakka.dependencies.edges.filter(
     e => ids.has(e.from) && ids.has(e.to)
   );
 }
 
 function selectRisks(
-  ctx: RepoContextIndex,
+  pakka: RepoContextIndex,
   modules: ModuleContext[]
 ): RiskHotspot[] {
   const fileSet = new Set(
     modules.flatMap(m => m.files)
   );
 
-  return ctx.risks.hotspots.filter(r =>
+  return pakka.risks.hotspots.filter(r =>
     r.files.some(f => fileSet.has(f))
   );
 }
 
 export function selectContextForTask(
-  ctx: RepoContextIndex,
+  pakka: RepoContextIndex,
   task: TaskIntent
 ): ContextSlice {
-  const primary = selectPrimaryModules(ctx, task);
-  const expanded = expandDependencies(ctx, primary, 1);
+  const primary = selectPrimaryModules(pakka, task);
+  const expanded = expandDependencies(pakka, primary, 1);
 
-  const files = selectFiles(ctx, expanded);
-  const dependencies = selectDependencies(ctx, expanded);
-  const risks = selectRisks(ctx, expanded);
+  const files = selectFiles(pakka, expanded);
+  const dependencies = selectDependencies(pakka, expanded);
+  const risks = selectRisks(pakka, expanded);
 
   return {
-    meta: ctx.meta,
-    architecture: ctx.architecture,
+    meta: pakka.meta,
+    architecture: pakka.architecture,
     modules: expanded,
     files,
     dependencies,
-    conventions: ctx.conventions,
+    conventions: pakka.conventions,
     risks,
     task
   };
