@@ -1,4 +1,4 @@
-import { RepoMeta } from "./meta";
+import { MetaInput, RepoMeta } from "./meta";
 import { FilesContext } from "./file";
 import { ModulesContext } from "./module";
 import { DependencyGraph } from "./dependency";
@@ -9,7 +9,7 @@ import { RisksContext } from "./risk";
 import { GlossaryContext } from "./glossary";
 
 export interface RepoContextIndex {
-  meta: RepoMeta;
+  meta: MetaInput;
   files: FilesContext;
   modules: ModulesContext;
   dependencies: DependencyGraph;
